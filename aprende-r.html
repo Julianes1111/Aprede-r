@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aprende R — Guía Interactiva</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e2a;
+    --border: #252b3b;
+    --accent: #5b9cf6;
+    --accent2: #a78bfa;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0a0c10;
+    --success: #22c55e;
+    --error: #f87171;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(91,156,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(91,156,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 60px 40px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .logo-area h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -2px;
+    background: linear-gradient(135deg, #5b9cf6 0%, #a78bfa 60%, #34d399 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-area p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .header-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  .header-meta span {
+    color: var(--accent3);
+  }
+
+  /* NAV TABS */
+  nav {
+    position: relative;
+    z-index: 10;
+    max-width: 1100px;
+    margin: 0 auto 40px;
+    padding: 0 40px;
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    padding: 12px 20px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  nav button:hover { color: var(--text); }
+  nav button.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* MAIN CONTENT */
+  main {
+    position: relative;
+    z-index: 10;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION TITLE */
+  .sec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  .sec-subtitle {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+
+  /* LESSON CARD */
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .lesson-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .lesson-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .lesson-header:hover { background: var(--surface2); }
+
+  .lesson-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    min-width: 30px;
+  }
+
+  .lesson-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    flex: 1;
+  }
+
+  .lesson-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .tag-basic { background: rgba(91,156,246,0.1); color: var(--accent); border: 1px solid rgba(91,156,246,0.2); }
+  .tag-medio { background: rgba(167,139,250,0.1); color: var(--accent2); border: 1px solid rgba(167,139,250,0.2); }
+  .tag-avanzado { background: rgba(52,211,153,0.1); color: var(--accent3); border: 1px solid rgba(52,211,153,0.2); }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 0.8rem;
+    transition: transform 0.2s;
+  }
+  .lesson-card.open .chevron { transform: rotate(90deg); }
+
+  .lesson-body {
+    display: none;
+    padding: 28px 24px;
+  }
+  .lesson-card.open .lesson-body { display: block; }
+
+  .lesson-body p {
+    color: #94a3b8;
+    line-height: 1.7;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+  }
+
+  .code-lang {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    padding: 3px 10px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+  .copy-btn:hover { color: var(--text); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--accent3); border-color: var(--accent3); }
+
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+  }
+
+  .kw { color: #818cf8; }   /* keywords */
+  .fn { color: #38bdf8; }   /* functions */
+  .str { color: #86efac; }  /* strings */
+  .num { color: #fb923c; }  /* numbers */
+  .cm { color: #475569; font-style: italic; } /* comments */
+  .op { color: #a78bfa; }   /* operators */
+  .var { color: #e2e8f0; }  /* variables */
+  .out { color: #34d399; }  /* output */
+
+  /* INTERACTIVE SANDBOX */
+  .sandbox {
+    margin-top: 24px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--code-bg);
+  }
+
+  .sandbox-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sandbox-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .run-btn {
+    background: var(--accent3);
+    border: none;
+    color: #0d1117;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    padding: 5px 16px;
+    cursor: pointer;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: opacity 0.15s;
+  }
+  .run-btn:hover { opacity: 0.85; }
+
+  .sandbox-editor {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    padding: 20px;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    line-height: 1.7;
+  }
+
+  .sandbox-output {
+    border-top: 1px solid var(--border);
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    min-height: 60px;
+    color: var(--accent3);
+    white-space: pre-wrap;
+  }
+
+  .output-label {
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  /* CHEATSHEET */
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .cheat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 20px;
+  }
+
+  .cheat-card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .cheat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    gap: 12px;
+  }
+
+  .cheat-desc {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    flex: 1;
+  }
+
+  .cheat-code {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent3);
+    background: rgba(52,211,153,0.07);
+    padding: 2px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* QUIZ */
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-q {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quiz-option {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    padding: 12px 16px;
+    border-radius: 2px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .quiz-option:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-option.correct { border-color: var(--success); color: var(--success); background: rgba(34,197,94,0.07); }
+  .quiz-option.wrong { border-color: var(--error); color: var(--error); background: rgba(248,113,113,0.07); }
+  .quiz-option.disabled { cursor: default; }
+
+  .opt-letter {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .quiz-feedback {
+    margin-top: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    padding: 10px 14px;
+    border-radius: 2px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(34,197,94,0.07); color: var(--success); border: 1px solid rgba(34,197,94,0.2); }
+  .quiz-feedback.ko { background: rgba(248,113,113,0.07); color: var(--error); border: 1px solid rgba(248,113,113,0.2); }
+
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding: 14px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .score-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--accent3);
+  }
+
+  /* PROGRESS */
+  .progress-section { margin-bottom: 40px; }
+
+  .progress-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .progress-bar-wrap {
+    background: var(--surface2);
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.8s ease;
+  }
+
+  .progress-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    header, nav, main { padding-left: 20px; padding-right: 20px; }
+    header { padding-top: 40px; }
+    .cheat-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <h1>R</h1>
+    <p>// Guía interactiva de estudio</p>
+  </div>
+  <div class="header-meta">
+    <div>Nivel <span>Básico → Avanzado</span></div>
+    <div>Lecciones <span id="lesCount">—</span></div>
+    <div>Progreso <span id="progPct">0%</span></div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('leccion')">Lecciones</button>
+  <button onclick="showSection('practica')">Práctica</button>
+  <button onclick="showSection('cheatsheet')">Referencia</button>
+  <button onclick="showSection('quiz')">Quiz</button>
+</nav>
+
+<main>
+
+  <!-- ====== LECCIONES ====== -->
+  <section class="section active" id="leccion">
+    <div class="sec-title">Lecciones</div>
+    <div class="sec-subtitle">// fundamentos del lenguaje R</div>
+
+    <div class="progress-section">
+      <div class="progress-title">Tu progreso</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-hint" id="progressHint">Abre una lección para comenzar</div>
+    </div>
+
+    <div class="lesson-grid" id="lessonGrid"></div>
+  </section>
+
+  <!-- ====== PRÁCTICA ====== -->
+  <section class="section" id="practica">
+    <div class="sec-title">Práctica</div>
+    <div class="sec-subtitle">// escribe y simula código R</div>
+
+    <p style="color:#94a3b8;margin-bottom:24px;font-size:0.9rem;line-height:1.7;">
+      Este sandbox <em>simula</em> la ejecución de R en el navegador. Copia el código de las lecciones o escribe el tuyo propio y presiona <strong style="color:var(--accent3)">Ejecutar</strong> para ver el resultado esperado.
+    </p>
+
+    <div class="sandbox">
+      <div class="sandbox-header">
+        <span class="sandbox-title">▶ Sandbox R</span>
+        <button class="run-btn" onclick="runCode()">Ejecutar</button>
+      </div>
+      <textarea class="sandbox-editor" id="codeEditor" spellcheck="false"># Escribe tu código R aquí
+x <- c(1, 2, 3, 4, 5)
+mean(x)
+sum(x)
+</textarea>
+      <div class="sandbox-output">
+        <div class="output-label">salida</div>
+        <div id="outputArea">Presiona Ejecutar para ver el resultado...</div>
+      </div>
+    </div>
+
+    <div style="margin-top:32px">
+      <div class="sec-title" style="font-size:1.3rem">Ejercicios guiados</div>
+      <div class="sec-subtitle" style="margin-bottom:20px">// completa el código</div>
+      <div id="exercises"></div>
+    </div>
+  </section>
+
+  <!-- ====== CHEATSHEET ====== -->
+  <section class="section" id="cheatsheet">
+    <div class="sec-title">Referencia rápida</div>
+    <div class="sec-subtitle">// funciones y operadores esenciales</div>
+    <div class="cheat-grid" id="cheatGrid"></div>
+  </section>
+
+  <!-- ====== QUIZ ====== -->
+  <section class="section" id="quiz">
+    <div class="sec-title">Quiz</div>
+    <div class="sec-subtitle">// pon a prueba tu conocimiento</div>
+    <div class="score-bar">
+      <span class="score-label">Puntaje</span>
+      <span class="score-val" id="scoreVal">0 / 0</span>
+      <button onclick="resetQuiz()" style="margin-left:auto;background:none;border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:0.6rem;padding:4px 12px;cursor:pointer;border-radius:2px;letter-spacing:1px;text-transform:uppercase">Reiniciar</button>
+    </div>
+    <div id="quizContainer"></div>
+  </section>
+
+</main>
+
+<script>
+// ============ DATA ============
+const lessons = [
+  {
+    num: "01",
+    title: "Variables y tipos de datos",
+    tag: "basic",
+    tagLabel: "Básico",
+    desc: "En R, las variables se asignan con el operador <code style='color:var(--accent)'>&lt;-</code>. Los tipos principales son numérico, character, lógico y complejo.",
+    code: `<span class="cm"># Asignación de variables</span>
+<span class="var">nombre</span> <span class="op">&lt;-</span> <span class="str">"Ana"</span>
+<span class="var">edad</span>   <span class="op">&lt;-</span> <span class="num">25</span>
+<span class="var">activo</span> <span class="op">&lt;-</span> <span class="kw">TRUE</span>
+<span class="var">altura</span> <span class="op">&lt;-</span> <span class="num">1.68</span>
+
+<span class="cm"># Ver el tipo de dato</span>
+<span class="fn">class</span>(nombre)   <span class="cm"># [1] "character"</span>
+<span class="fn">class</span>(edad)     <span class="cm"># [1] "numeric"</span>
+<span class="fn">class</span>(activo)   <span class="cm"># [1] "logical"</span>
+
+<span class="cm"># typeof() da más detalle</span>
+<span class="fn">typeof</span>(altura)  <span class="cm"># [1] "double"</span>`,
+    raw: `nombre <- "Ana"\nedad   <- 25\nactivo <- TRUE\naltura <- 1.68\n\nclass(nombre)\nclass(edad)\nclass(activo)\ntypeof(altura)`
+  },
+  {
+    num: "02",
+    title: "Vectores",
+    tag: "basic",
+    tagLabel: "Básico",
+    desc: "El vector es la estructura más básica de R. Se crea con <code style='color:var(--accent)'>c()</code> y es siempre de un único tipo.",
+    code: `<span class="cm"># Crear vectores</span>
+<span class="var">nums</span>   <span class="op">&lt;-</span> <span class="fn">c</span>(<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>, <span class="num">40</span>, <span class="num">50</span>)
+<span class="var">frutas</span> <span class="op">&lt;-</span> <span class="fn">c</span>(<span class="str">"manzana"</span>, <span class="str">"pera"</span>, <span class="str">"uva"</span>)
+
+<span class="cm"># Acceso por índice (empieza en 1)</span>
+nums[<span class="num">1</span>]       <span class="cm"># [1] 10</span>
+frutas[<span class="num">2</span>]     <span class="cm"># [1] "pera"</span>
+nums[<span class="num">2</span>:<span class="num">4</span>]     <span class="cm"># [1] 20 30 40</span>
+
+<span class="cm"># Operaciones vectorizadas</span>
+nums <span class="op">*</span> <span class="num">2</span>      <span class="cm"># [1] 20 40 60 80 100</span>
+<span class="fn">sum</span>(nums)    <span class="cm"># [1] 150</span>
+<span class="fn">mean</span>(nums)   <span class="cm"># [1] 30</span>`,
+    raw: `nums   <- c(10, 20, 30, 40, 50)\nfrutas <- c("manzana", "pera", "uva")\nnums[1]\nfrutas[2]\nnums[2:4]\nnums * 2\nsum(nums)\nmean(nums)`
+  },
+  {
+    num: "03",
+    title: "Operadores y condiciones",
+    tag: "basic",
+    tagLabel: "Básico",
+    desc: "R tiene los operadores aritméticos usuales, además de operadores de comparación y lógicos para estructuras condicionales.",
+    code: `<span class="cm"># Aritméticos</span>
+<span class="num">10</span> <span class="op">+</span> <span class="num">3</span>    <span class="cm"># 13</span>
+<span class="num">10</span> <span class="op">%%</span> <span class="num">3</span>   <span class="cm"># 1  (módulo)</span>
+<span class="num">10</span> <span class="op">%/%</span> <span class="num">3</span>  <span class="cm"># 3  (división entera)</span>
+<span class="num">2</span> <span class="op">^</span> <span class="num">8</span>    <span class="cm"># 256</span>
+
+<span class="cm"># Comparación</span>
+<span class="num">5</span> <span class="op">&gt;</span> <span class="num">3</span>    <span class="cm"># TRUE</span>
+<span class="str">"a"</span> <span class="op">==</span> <span class="str">"b"</span>  <span class="cm"># FALSE</span>
+
+<span class="cm"># if / else</span>
+<span class="var">x</span> <span class="op">&lt;-</span> <span class="num">42</span>
+<span class="kw">if</span> (<span class="var">x</span> <span class="op">&gt;</span> <span class="num">18</span>) {
+  <span class="fn">print</span>(<span class="str">"Mayor de edad"</span>)
+} <span class="kw">else</span> {
+  <span class="fn">print</span>(<span class="str">"Menor de edad"</span>)
+}`,
+    raw: `10 + 3\n10 %% 3\n10 %/% 3\n2 ^ 8\n5 > 3\n"a" == "b"\nx <- 42\nif (x > 18) { print("Mayor de edad") } else { print("Menor de edad") }`
+  },
+  {
+    num: "04",
+    title: "Funciones",
+    tag: "medio",
+    tagLabel: "Medio",
+    desc: "Define funciones con <code style='color:var(--accent)'>function()</code>. El último valor evaluado (o <code style='color:var(--accent)'>return()</code>) es lo que retorna.",
+    code: `<span class="cm"># Función básica</span>
+<span class="var">saludar</span> <span class="op">&lt;-</span> <span class="kw">function</span>(<span class="var">nombre</span>) {
+  <span class="fn">paste</span>(<span class="str">"Hola,"</span>, nombre)
+}
+<span class="fn">saludar</span>(<span class="str">"María"</span>)   <span class="cm"># [1] "Hola, María"</span>
+
+<span class="cm"># Con argumento por defecto</span>
+<span class="var">potencia</span> <span class="op">&lt;-</span> <span class="kw">function</span>(<span class="var">base</span>, <span class="var">exp</span> <span class="op">=</span> <span class="num">2</span>) {
+  <span class="var">base</span> <span class="op">^</span> <span class="var">exp</span>
+}
+<span class="fn">potencia</span>(<span class="num">3</span>)      <span class="cm"># [1] 9</span>
+<span class="fn">potencia</span>(<span class="num">2</span>, <span class="num">10</span>) <span class="cm"># [1] 1024</span>`,
+    raw: `saludar <- function(nombre) {\n  paste("Hola,", nombre)\n}\nsaludar("María")\n\npotencia <- function(base, exp = 2) {\n  base ^ exp\n}\npotencia(3)\npotencia(2, 10)`
+  },
+  {
+    num: "05",
+    title: "Data Frames",
+    tag: "medio",
+    tagLabel: "Medio",
+    desc: "El <em>data frame</em> es la estructura tabular de R, similar a una hoja de cálculo. Cada columna puede tener tipo diferente.",
+    code: `<span class="cm"># Crear data frame</span>
+<span class="var">df</span> <span class="op">&lt;-</span> <span class="fn">data.frame</span>(
+  nombre <span class="op">=</span> <span class="fn">c</span>(<span class="str">"Ana"</span>, <span class="str">"Luis"</span>, <span class="str">"Eva"</span>),
+  edad   <span class="op">=</span> <span class="fn">c</span>(<span class="num">25</span>, <span class="num">30</span>, <span class="num">22</span>),
+  activo <span class="op">=</span> <span class="fn">c</span>(<span class="kw">TRUE</span>, <span class="kw">FALSE</span>, <span class="kw">TRUE</span>)
+)
+
+<span class="fn">nrow</span>(df)          <span class="cm"># 3 filas</span>
+<span class="fn">ncol</span>(df)          <span class="cm"># 3 columnas</span>
+df<span class="op">$</span>nombre         <span class="cm"># [1] "Ana" "Luis" "Eva"</span>
+df[<span class="num">1</span>, ]           <span class="cm"># primera fila</span>
+df[df<span class="op">$</span>edad <span class="op">&gt;</span> <span class="num">23</span>, ] <span class="cm"># filtrar</span>`,
+    raw: `df <- data.frame(\n  nombre = c("Ana", "Luis", "Eva"),\n  edad   = c(25, 30, 22),\n  activo = c(TRUE, FALSE, TRUE)\n)\nnrow(df)\nncol(df)\ndf$nombre\ndf[1, ]\ndf[df$edad > 23, ]`
+  },
+  {
+    num: "06",
+    title: "Bucles: for y while",
+    tag: "medio",
+    tagLabel: "Medio",
+    desc: "R tiene bucles <code style='color:var(--accent)'>for</code> y <code style='color:var(--accent)'>while</code>, aunque para muchas tareas se prefieren funciones vectorizadas como <code style='color:var(--accent)'>apply</code>.",
+    code: `<span class="cm"># for loop</span>
+<span class="kw">for</span> (<span class="var">i</span> <span class="kw">in</span> <span class="num">1</span><span class="op">:</span><span class="num">5</span>) {
+  <span class="fn">cat</span>(<span class="str">"Iteración:"</span>, i, <span class="str">"\n"</span>)
+}
+
+<span class="cm"># while loop</span>
+<span class="var">n</span> <span class="op">&lt;-</span> <span class="num">1</span>
+<span class="kw">while</span> (<span class="var">n</span> <span class="op">&lt;=</span> <span class="num">3</span>) {
+  <span class="fn">print</span>(n <span class="op">^</span> <span class="num">2</span>)
+  n <span class="op">&lt;-</span> n <span class="op">+</span> <span class="num">1</span>
+}
+
+<span class="cm"># sapply (alternativa vectorizada)</span>
+<span class="fn">sapply</span>(<span class="num">1</span><span class="op">:</span><span class="num">5</span>, <span class="kw">function</span>(x) x^<span class="num">2</span>)`,
+    raw: `for (i in 1:5) {\n  cat("Iteración:", i, "\n")\n}\n\nn <- 1\nwhile (n <= 3) {\n  print(n ^ 2)\n  n <- n + 1\n}\n\nsapply(1:5, function(x) x^2)`
+  },
+  {
+    num: "07",
+    title: "Gráficas con plot()",
+    tag: "avanzado",
+    tagLabel: "Avanzado",
+    desc: "R tiene un sistema gráfico integrado. <code style='color:var(--accent)'>plot()</code> es el punto de entrada; para gráficas más elegantes existe <strong>ggplot2</strong>.",
+    code: `<span class="cm"># Gráfica de dispersión básica</span>
+<span class="var">x</span> <span class="op">&lt;-</span> <span class="num">1</span><span class="op">:</span><span class="num">10</span>
+<span class="var">y</span> <span class="op">&lt;-</span> x<span class="op">^</span><span class="num">2</span>
+<span class="fn">plot</span>(x, y, type <span class="op">=</span> <span class="str">"b"</span>,
+     main <span class="op">=</span> <span class="str">"y = x²"</span>,
+     col  <span class="op">=</span> <span class="str">"steelblue"</span>,
+     pch  <span class="op">=</span> <span class="num">19</span>)
+
+<span class="cm"># Histograma</span>
+<span class="var">datos</span> <span class="op">&lt;-</span> <span class="fn">rnorm</span>(<span class="num">200</span>)
+<span class="fn">hist</span>(datos, col <span class="op">=</span> <span class="str">"#5b9cf6"</span>,
+     main <span class="op">=</span> <span class="str">"Distribución normal"</span>,
+     xlab <span class="op">=</span> <span class="str">"Valor"</span>)`,
+    raw: `x <- 1:10\ny <- x^2\nplot(x, y, type="b", main="y = x²", col="steelblue", pch=19)\n\ndatos <- rnorm(200)\nhist(datos, col="#5b9cf6", main="Distribución normal", xlab="Valor")`
+  },
+  {
+    num: "08",
+    title: "Listas y apply",
+    tag: "avanzado",
+    tagLabel: "Avanzado",
+    desc: "Las listas pueden contener elementos de cualquier tipo. La familia <code style='color:var(--accent)'>apply</code> reemplaza bucles de forma eficiente.",
+    code: `<span class="cm"># Lista heterogénea</span>
+<span class="var">persona</span> <span class="op">&lt;-</span> <span class="fn">list</span>(
+  nombre <span class="op">=</span> <span class="str">"Carlos"</span>,
+  notas  <span class="op">=</span> <span class="fn">c</span>(<span class="num">8.5</span>, <span class="num">9.0</span>, <span class="num">7.5</span>),
+  activo <span class="op">=</span> <span class="kw">TRUE</span>
+)
+persona<span class="op">$</span>nombre         <span class="cm"># "Carlos"</span>
+<span class="fn">mean</span>(persona<span class="op">$</span>notas)  <span class="cm"># 8.333</span>
+
+<span class="cm"># lapply y sapply</span>
+<span class="var">lista</span> <span class="op">&lt;-</span> <span class="fn">list</span>(<span class="fn">c</span>(<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>), <span class="fn">c</span>(<span class="num">4</span>,<span class="num">5</span>))
+<span class="fn">sapply</span>(<span class="var">lista</span>, mean)  <span class="cm"># [1] 2.0 4.5</span>`,
+    raw: `persona <- list(\n  nombre = "Carlos",\n  notas  = c(8.5, 9.0, 7.5),\n  activo = TRUE\n)\npersona$nombre\nmean(persona$notas)\n\nlista <- list(c(1,2,3), c(4,5))\nsapply(lista, mean)`
+  }
+];
+
+// ============ CHEATSHEET DATA ============
+const cheatData = [
+  {
+    title: "Asignación y tipos",
+    items: [
+      { desc: "Asignar variable", code: "x <- valor" },
+      { desc: "Tipo de dato", code: "class(x)" },
+      { desc: "Tipo interno", code: "typeof(x)" },
+      { desc: "Convertir a número", code: "as.numeric(x)" },
+      { desc: "Convertir a texto", code: "as.character(x)" },
+    ]
+  },
+  {
+    title: "Vectores",
+    items: [
+      { desc: "Crear vector", code: "c(1, 2, 3)" },
+      { desc: "Secuencia", code: "1:10" },
+      { desc: "Secuencia por paso", code: "seq(0,1,0.1)" },
+      { desc: "Repetir", code: "rep(0, 5)" },
+      { desc: "Longitud", code: "length(v)" },
+    ]
+  },
+  {
+    title: "Estadística básica",
+    items: [
+      { desc: "Media", code: "mean(x)" },
+      { desc: "Mediana", code: "median(x)" },
+      { desc: "Desv. estándar", code: "sd(x)" },
+      { desc: "Mínimo / máximo", code: "min(x) / max(x)" },
+      { desc: "Resumen", code: "summary(x)" },
+    ]
+  },
+  {
+    title: "Data Frames",
+    items: [
+      { desc: "Crear", code: "data.frame(...)" },
+      { desc: "Dimensiones", code: "dim(df)" },
+      { desc: "Nombres columnas", code: "names(df)" },
+      { desc: "Filtrar filas", code: "df[cond, ]" },
+      { desc: "Seleccionar col.", code: "df$col" },
+    ]
+  },
+  {
+    title: "Strings",
+    items: [
+      { desc: "Pegar strings", code: "paste(a, b)" },
+      { desc: "Sin separador", code: "paste0(a, b)" },
+      { desc: "Longitud texto", code: "nchar(x)" },
+      { desc: "Mayúsculas", code: "toupper(x)" },
+      { desc: "Buscar patrón", code: "grepl(p, x)" },
+    ]
+  },
+  {
+    title: "Control de flujo",
+    items: [
+      { desc: "Condicional", code: "if (cond) { }" },
+      { desc: "if/else corto", code: "ifelse(c, a, b)" },
+      { desc: "For loop", code: "for (i in v) { }" },
+      { desc: "While loop", code: "while (cond) { }" },
+      { desc: "Función", code: "function(x) { }" },
+    ]
+  },
+];
+
+// ============ QUIZ DATA ============
+const quizData = [
+  {
+    q: "¿Cuál es el operador correcto para asignar una variable en R?",
+    options: ["= valor", "<- valor", "== valor", "=> valor"],
+    correct: 1,
+    explanation: "<- es el operador de asignación estándar en R, aunque = también funciona en algunos contextos."
+  },
+  {
+    q: "¿Qué función crea un vector en R?",
+    options: ["vector()", "list()", "c()", "array()"],
+    correct: 2,
+    explanation: "c() (concatenar) es la función más usada para crear vectores en R."
+  },
+  {
+    q: "Si v <- c(10, 20, 30), ¿cuál es el resultado de v[2]?",
+    options: ["10", "20", "30", "Error"],
+    correct: 1,
+    explanation: "En R los índices empiezan en 1, así que v[2] devuelve el segundo elemento: 20."
+  },
+  {
+    q: "¿Cuál función calcula la media de un vector numérico?",
+    options: ["avg()", "average()", "mean()", "median()"],
+    correct: 2,
+    explanation: "mean() calcula la media aritmética. median() calcula la mediana."
+  },
+  {
+    q: "¿Qué devuelve class(TRUE) en R?",
+    options: ["\"boolean\"", "\"logical\"", "\"numeric\"", "\"integer\""],
+    correct: 1,
+    explanation: "R llama 'logical' al tipo booleano (TRUE/FALSE)."
+  },
+  {
+    q: "¿Cómo se define una función en R?",
+    options: ["def miFun(x):", "miFun <- function(x) { }", "function miFun(x) { }", "fn miFun(x) { }"],
+    correct: 1,
+    explanation: "Las funciones se asignan como cualquier otro objeto usando <- y la palabra reservada function."
+  },
+  {
+    q: "¿Cuál estructura de R es equivalente a una tabla con filas y columnas?",
+    options: ["vector", "list", "matrix", "data.frame"],
+    correct: 3,
+    explanation: "data.frame es la estructura tabular principal de R, donde cada columna puede tener un tipo diferente."
+  },
+];
+
+// ============ STATE ============
+let openedLessons = new Set();
+let quizAnswers = {};
+let quizScore = 0;
+
+// ============ RENDER LESSONS ============
+function renderLessons() {
+  const grid = document.getElementById('lessonGrid');
+  grid.innerHTML = lessons.map((l, i) => `
+    <div class="lesson-card" id="card${i}">
+      <div class="lesson-header" onclick="toggleLesson(${i})">
+        <span class="lesson-num">${l.num}</span>
+        <span class="lesson-title">${l.title}</span>
+        <span class="lesson-tag tag-${l.tag}">${l.tagLabel}</span>
+        <span class="chevron">▶</span>
+      </div>
+      <div class="lesson-body">
+        <p>${l.desc}</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">R</span>
+            <button class="copy-btn" onclick="copyCode(${i}, this)">Copiar</button>
+          </div>
+          <pre>${l.code}</pre>
+        </div>
+        <button onclick="loadToSandbox(${i})" style="margin-top:12px;background:none;border:1px solid var(--accent);color:var(--accent);font-family:'DM Mono',monospace;font-size:0.65rem;padding:6px 16px;cursor:pointer;border-radius:2px;letter-spacing:1px;text-transform:uppercase">
+          → Abrir en Práctica
+        </button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('lesCount').textContent = lessons.length;
+}
+
+function toggleLesson(i) {
+  const card = document.getElementById(`card${i}`);
+  card.classList.toggle('open');
+  if (card.classList.contains('open')) {
+    openedLessons.add(i);
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  const pct = Math.round((openedLessons.size / lessons.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('progressHint').textContent =
+    `${openedLessons.size} de ${lessons.length} lecciones visitadas`;
+}
+
+function copyCode(i, btn) {
+  navigator.clipboard.writeText(lessons[i].raw).then(() => {
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 1500);
+  });
+}
+
+function loadToSandbox(i) {
+  document.getElementById('codeEditor').value = lessons[i].raw;
+  showSection('practica');
+}
+
+// ============ SIMULATOR ============
+function runCode() {
+  const code = document.getElementById('codeEditor').value.trim();
+  const out = document.getElementById('outputArea');
+
+  // Simple R simulator
+  const results = [];
+  const lines = code.split('\n');
+  const env = {};
+
+  for (let line of lines) {
+    line = line.trim();
+    if (!line || line.startsWith('#')) continue;
+
+    // Assignment
+    const assign = line.match(/^(\w+)\s*<-\s*(.+)$/);
+    if (assign) {
+      const [, name, expr] = assign;
+      env[name] = evalR(expr, env);
+      continue;
+    }
+
+    // Print / expression
+    const res = evalR(line, env);
+    if (res !== undefined && res !== null) results.push(formatR(res));
+  }
+
+  out.textContent = results.length ? results.join('\n') : '(sin salida)';
+}
+
+function evalR(expr, env) {
+  expr = expr.trim();
+  // print/cat
+  const printM = expr.match(/^(?:print|cat)\((.+)\)$/);
+  if (printM) return evalR(printM[1], env);
+
+  // paste
+  const pasteM = expr.match(/^paste0?\((.+)\)$/);
+  if (pasteM) {
+    const args = splitArgs(pasteM[1]).map(a => String(evalR(a, env) ?? ''));
+    return args.join(expr.startsWith('paste0') ? '' : ' ');
+  }
+
+  // c()
+  const cM = expr.match(/^c\((.+)\)$/);
+  if (cM) return splitArgs(cM[1]).map(a => evalR(a, env));
+
+  // mean, sum, length, sd, min, max, nchar, toupper, class, typeof
+  const fnMap = {
+    mean: arr => arr.reduce((a,b)=>a+b,0)/arr.length,
+    sum:  arr => arr.reduce((a,b)=>a+b,0),
+    length: arr => Array.isArray(arr) ? arr.length : String(arr).length,
+    sd: arr => { const m = arr.reduce((a,b)=>a+b)/arr.length; return Math.sqrt(arr.map(x=>(x-m)**2).reduce((a,b)=>a+b)/arr.length); },
+    min: arr => Math.min(...arr),
+    max: arr => Math.max(...arr),
+    nchar: s => String(s).length,
+    toupper: s => String(s).toUpperCase(),
+    class: v => Array.isArray(v) ? 'numeric' : (typeof v === 'boolean' ? 'logical' : typeof v === 'number' ? 'numeric' : 'character'),
+    typeof: v => typeof v === 'number' ? 'double' : typeof v === 'boolean' ? 'logical' : 'character',
+    nrow: df => Array.isArray(df) ? df.length : undefined,
+    ncol: df => undefined,
+  };
+
+  for (const [fn, impl] of Object.entries(fnMap)) {
+    const m = expr.match(new RegExp(`^${fn}\\((.+)\\)$`));
+    if (m) { const arg = evalR(m[1], env); return impl(Array.isArray(arg) ? arg : [arg]); }
+  }
+
+  // seq
+  const seqM = expr.match(/^seq\(([^,]+),([^,]+),([^)]+)\)$/);
+  if (seqM) {
+    const [from, to, by] = [seqM[1],seqM[2],seqM[3]].map(Number);
+    const arr = [];
+    for (let i = from; i <= to+1e-10; i += by) arr.push(+i.toFixed(10));
+    return arr;
+  }
+
+  // rep
+  const repM = expr.match(/^rep\(([^,]+),\s*(\d+)\)$/);
+  if (repM) {
+    const val = evalR(repM[1], env);
+    return Array(+repM[2]).fill(val);
+  }
+
+  // data.frame (simplified)
+  const dfM = expr.match(/^data\.frame\((.+)\)$/s);
+  if (dfM) return `<data.frame>`;
+
+  // list (simplified)
+  const listM = expr.match(/^list\((.+)\)$/s);
+  if (listM) return `<list>`;
+
+  // range 1:N
+  const rangeM = expr.match(/^(\d+):(\d+)$/);
+  if (rangeM) { const arr=[]; for(let i=+rangeM[1];i<=+rangeM[2];i++) arr.push(i); return arr; }
+
+  // string
+  if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'")))
+    return expr.slice(1,-1);
+
+  // boolean
+  if (expr === 'TRUE') return true;
+  if (expr === 'FALSE') return false;
+  if (expr === 'NULL') return null;
+
+  // number
+  if (!isNaN(expr)) return +expr;
+
+  // variable
+  if (env[expr] !== undefined) return env[expr];
+
+  // vector access v[i]
+  const vecM = expr.match(/^(\w+)\[(\d+)\]$/);
+  if (vecM && env[vecM[1]]) {
+    const arr = env[vecM[1]];
+    return Array.isArray(arr) ? arr[+vecM[2]-1] : undefined;
+  }
+
+  // vector slice v[a:b]
+  const sliceM = expr.match(/^(\w+)\[(\d+):(\d+)\]$/);
+  if (sliceM && env[sliceM[1]]) {
+    const arr = env[sliceM[1]];
+    return arr.slice(+sliceM[2]-1, +sliceM[3]);
+  }
+
+  // arithmetic with vectors/numbers
+  try {
+    const safe = expr
+      .replace(/\bTRUE\b/g,'true').replace(/\bFALSE\b/g,'false')
+      .replace(/\^/g,'**')
+      .replace(/%%/g,'%')
+      .replace(/%\/%/g,'Math.trunc($1/$2)');
+    // replace variable names
+    const withVars = safe.replace(/\b([a-zA-Z_]\w*)\b/g, (m) => {
+      if (env[m] !== undefined) return JSON.stringify(env[m]);
+      if (['Math','true','false','null'].includes(m)) return m;
+      return m;
+    });
+    const result = Function('"use strict"; return (' + withVars + ')')();
+    return result;
+  } catch(e) {
+    return `?`;
+  }
+}
+
+function splitArgs(str) {
+  const args = []; let depth = 0, cur = '';
+  for (const ch of str) {
+    if (ch === '(' || ch === '[') { depth++; cur += ch; }
+    else if (ch === ')' || ch === ']') { depth--; cur += ch; }
+    else if (ch === ',' && depth === 0) { args.push(cur.trim()); cur = ''; }
+    else cur += ch;
+  }
+  if (cur.trim()) args.push(cur.trim());
+  return args;
+}
+
+function formatR(val) {
+  if (val === null || val === undefined) return 'NULL';
+  if (typeof val === 'boolean') return val ? '[1] TRUE' : '[1] FALSE';
+  if (typeof val === 'string') return `[1] "${val}"`;
+  if (typeof val === 'number') return `[1] ${+val.toFixed(6)}`;
+  if (Array.isArray(val)) {
+    const items = val.map(v => typeof v === 'string' ? `"${v}"` : String(typeof v === 'number' ? +v.toFixed(6) : v));
+    return `[1] ${items.join(' ')}`;
+  }
+  return String(val);
+}
+
+// ============ EXERCISES ============
+const exercises = [
+  {
+    prompt: "Crea un vector con los números del 1 al 5 y calcula su suma.",
+    hint: "Usa c() o 1:5 y la función sum()",
+    expected: "15",
+    starter: "v <- \nsum(v)"
+  },
+  {
+    prompt: "Define una función llamada cuadrado que reciba x y devuelva x al cuadrado.",
+    hint: "Usa function(x) y el operador ^",
+    expected: "25",
+    starter: "cuadrado <- function(x) {\n  \n}\ncuadrado(5)"
+  },
+  {
+    prompt: "Filtra los números mayores a 3 del vector c(1,2,3,4,5).",
+    hint: "Usa indexado lógico: v[v > 3]",
+    expected: "4 5",
+    starter: "v <- c(1,2,3,4,5)\nv[ ]"
+  }
+];
+
+function renderExercises() {
+  const el = document.getElementById('exercises');
+  el.innerHTML = exercises.map((ex, i) => `
+    <div class="lesson-card" style="margin-bottom:16px">
+      <div class="lesson-header" style="cursor:default">
+        <span class="lesson-num">EX${i+1}</span>
+        <span class="lesson-title">${ex.prompt}</span>
+      </div>
+      <div class="lesson-body" style="display:block">
+        <p style="color:#64748b;font-size:0.8rem;font-family:'DM Mono',monospace">// Pista: ${ex.hint}</p>
+        <div class="sandbox">
+          <div class="sandbox-header">
+            <span class="sandbox-title">▶ Editor</span>
+            <button class="run-btn" onclick="checkExercise(${i})">Verificar</button>
+          </div>
+          <textarea class="sandbox-editor" id="ex${i}" spellcheck="false" style="min-height:80px">${ex.starter}</textarea>
+          <div class="sandbox-output" id="exOut${i}">
+            <div class="output-label">resultado</div>
+            <span id="exOutVal${i}" style="color:var(--muted)">Escribe tu solución y verifica...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function checkExercise(i) {
+  const code = document.getElementById(`ex${i}`).value;
+  const outEl = document.getElementById(`exOutVal${i}`);
+  // run through simulator
+  const lines = code.split('\n');
+  const env = {};
+  const results = [];
+  for (let line of lines) {
+    line = line.trim();
+    if (!line || line.startsWith('#')) continue;
+    const assign = line.match(/^(\w+)\s*<-\s*(.+)$/);
+    if (assign) { env[assign[1]] = evalR(assign[2], env); continue; }
+    const res = evalR(line, env);
+    if (res !== undefined && res !== null) results.push(formatR(res));
+  }
+  const output = results.join('\n');
+  const expected = exercises[i].expected;
+  const ok = output.includes(expected);
+  outEl.textContent = output || '(sin salida)';
+  outEl.style.color = ok ? 'var(--accent3)' : 'var(--error)';
+  if (ok) outEl.textContent += '\n✓ ¡Correcto!';
+}
+
+// ============ CHEATSHEET ============
+function renderCheatsheet() {
+  document.getElementById('cheatGrid').innerHTML = cheatData.map(cat => `
+    <div class="cheat-card">
+      <div class="cheat-card-title">${cat.title}</div>
+      ${cat.items.map(item => `
+        <div class="cheat-item">
+          <span class="cheat-desc">${item.desc}</span>
+          <span class="cheat-code">${item.code}</span>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+// ============ QUIZ ============
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = quizData.map((q, qi) => `
+    <div class="quiz-card" id="qcard${qi}">
+      <div class="quiz-q">${qi + 1}. ${q.q}</div>
+      <div class="quiz-options">
+        ${q.options.map((opt, oi) => `
+          <button class="quiz-option" id="qopt${qi}_${oi}" onclick="answerQuiz(${qi}, ${oi})">
+            <span class="opt-letter">${'ABCD'[oi]}</span>
+            ${opt}
+          </button>
+        `).join('')}
+      </div>
+      <div class="quiz-feedback" id="qfb${qi}"></div>
+    </div>
+  `).join('');
+  updateScore();
+}
+
+function answerQuiz(qi, oi) {
+  if (quizAnswers[qi] !== undefined) return;
+  quizAnswers[qi] = oi;
+  const q = quizData[qi];
+  const correct = oi === q.correct;
+  if (correct) quizScore++;
+
+  // Disable all options
+  for (let i = 0; i < q.options.length; i++) {
+    const btn = document.getElementById(`qopt${qi}_${i}`);
+    btn.classList.add('disabled');
+    if (i === q.correct) btn.classList.add('correct');
+    if (i === oi && !correct) btn.classList.add('wrong');
+  }
+
+  const fb = document.getElementById(`qfb${qi}`);
+  fb.textContent = (correct ? '✓ Correcto. ' : '✗ Incorrecto. ') + q.explanation;
+  fb.className = 'quiz-feedback show ' + (correct ? 'ok' : 'ko');
+
+  updateScore();
+}
+
+function updateScore() {
+  const total = Object.keys(quizAnswers).length;
+  document.getElementById('scoreVal').textContent = `${quizScore} / ${total}`;
+}
+
+function resetQuiz() {
+  quizAnswers = {}; quizScore = 0;
+  renderQuiz();
+}
+
+// ============ NAV ============
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const sectionMap = { leccion: 0, practica: 1, cheatsheet: 2, quiz: 3 };
+  document.querySelectorAll('nav button')[sectionMap[id]].classList.add('active');
+}
+
+// ============ INIT ============
+renderLessons();
+renderExercises();
+renderCheatsheet();
+renderQuiz();
+</script>
+</body>
+</html>
